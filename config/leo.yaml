@@ -1,0 +1,25 @@
+# =====================================================================
+#  Léo · Metas pessoais (checklist manual)
+#  Vem da planilha_metas.csv: teto = "Corte", meta_pct = "Meta %"
+#  Os gastos são lançados à mão na página leo.html e ficam guardados
+#  no navegador (usa Exportar/Importar para cópia de segurança).
+# =====================================================================
+
+moeda: "€"
+
+# Renda mensal de referência. A página deixa mudar a renda em cada mês;
+# a meta dinâmica de cada categoria = meta_pct × renda do mês.
+renda_padrao: 2000
+
+categorias:
+  - { nome: Contas fixas,  teto: 550,   meta_pct: 27.5 }
+  - { nome: Investimentos, teto: 438,   meta_pct: 21.9 }
+  - { nome: Alimentação,   teto: 200,   meta_pct: 10.0 }
+  - { nome: Viagem,        teto: 175.2, meta_pct: 8.76 }
+  - { nome: Doação,        teto: 150,   meta_pct: 7.5 }
+  - { nome: Extra,         teto: 131.4, meta_pct: 6.57 }
+  - { nome: Lazer,         teto: 131.4, meta_pct: 6.57 }
+  - { nome: Educação,      teto: 109.5, meta_pct: 5.48 }
+  - { nome: Imagem,        teto: 65.7,  meta_pct: 3.29 }
+  - { nome: Transporte,    teto: 54.75, meta_pct: 2.74 }
+  - { nome: Empréstimos,   teto: 0,     meta_pct: 0 }

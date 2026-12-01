@@ -246,6 +246,15 @@ def main():
         "/*__DADOS__*/null", json.dumps(dados, ensure_ascii=False))
     (OUT_DIR / "index.html").write_text(html, encoding="utf-8")
 
+    # Página manual do Léo (só configuração; os gastos ficam no navegador)
+    cfg_leo_path = ROOT / "config" / "leo.yaml"
+    if cfg_leo_path.exists():
+        cfg_leo = yaml.safe_load(cfg_leo_path.read_text(encoding="utf-8"))
+        html_leo = (ROOT / "src" / "template_leo.html").read_text(encoding="utf-8").replace(
+            "/*__CONFIG__*/null", json.dumps(cfg_leo, ensure_ascii=False))
+        (OUT_DIR / "leo.html").write_text(html_leo, encoding="utf-8")
+        print(f"  página do Léo gerada em {OUT_DIR / 'leo.html'}")
+
     m = dados["meses"][dados["mes_atual"]]
     atrasados = [c["nome"] for c in m["checklist"] if c["status"] == "atrasado"]
     print(f"  {m['label']}: saídas {m['saidas']:.2f} / teto {m['teto_total']:.2f}")

@@ -45,7 +45,7 @@ jobs:
 
       - name: Proteger com senha (StatiCrypt)
         run: |
-          npx --yes staticrypt@3 site/index.html \
+          npx --yes staticrypt@3 site/index.html site/leo.html \
             -p "$SITE_PASSWORD" -d site --short --remember 30 \
             --template-title "Rekovery · Checklist" \
             --template-instructions "Introduz a senha para ver as despesas." \

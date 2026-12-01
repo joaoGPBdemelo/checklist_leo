@@ -77,3 +77,15 @@ open site/index.html
   À meia-noite o GitHub costuma atrasar os jobs alguns minutos.
 - Status: **pago** (há lançamento no mês), **pago acima** (>10% acima do previsto),
   **por pagar** (ainda dentro do prazo), **atrasado** (passou o dia sem lançamento).
+
+## Página do Léo (checklist manual)
+
+`leo.html` (separador **Léo** no topo do site) serve para lançar à mão os gastos pessoais do Léo
+por categoria. A página soma tudo e compara com a meta do mês (teto fixo e Meta % × renda).
+
+- As categorias e as metas estão em `config/leo.yaml`.
+- Os lançamentos ficam guardados **no navegador** onde foram feitos, por isso não passam
+  pelo GitHub nem sincronizam entre aparelhos.
+- Usa **Exportar cópia** de vez em quando para teres cópia de segurança. Usa
+  **Importar cópia** para passar os dados para outro aparelho (substitui o que lá estiver).
+- Limpar os dados do navegador apaga os lançamentos. Exporta antes.
