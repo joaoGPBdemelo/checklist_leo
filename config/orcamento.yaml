@@ -133,7 +133,13 @@ itens:
     grupo: Funcionários
     previsto: 1000
     dia: 10
-    descricao: "salario"
+    descricao: "salario.*ines"
+
+  - nome: Salário Francisco
+    grupo: Funcionários
+    previsto: 1000
+    dia: 10
+    descricao: "salario.*francisco"
 
   # --- Prolabore ---
   - nome: Pró-labore Léo
