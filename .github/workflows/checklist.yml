@@ -23,6 +23,8 @@ jobs:
     runs-on: ubuntu-latest
     env:
       SITE_PASSWORD: ${{ secrets.SITE_PASSWORD }}
+      # "true" = site protegido com senha (StatiCrypt) · "false" = site aberto
+      USAR_SENHA: "false"
     steps:
       - uses: actions/checkout@v4
 
@@ -38,12 +40,13 @@ jobs:
         run: python src/build.py
 
       - name: Exigir senha
-        if: ${{ env.SITE_PASSWORD == '' }}
+        if: ${{ env.USAR_SENHA == 'true' && env.SITE_PASSWORD == '' }}
         run: |
           echo "::error::Cria o secret SITE_PASSWORD (Settings > Secrets and variables > Actions). O site não é publicado sem senha."
           exit 1
 
       - name: Proteger com senha (StatiCrypt)
+        if: ${{ env.USAR_SENHA == 'true' }}
         run: |
           npx --yes staticrypt@3 site/index.html site/leo.html \
             -p "$SITE_PASSWORD" -d site --short --remember 30 \

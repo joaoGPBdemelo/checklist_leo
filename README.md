@@ -35,7 +35,7 @@ src/template.html      ← layout do site
 
 1. Repositório: `joaoGPBdemelo/checklist_leo` (público, só com exports limpos).
 2. **Settings → Pages → Build and deployment → Source: _GitHub Actions_.**
-3. **Settings → Secrets and variables → Actions → New repository secret**
+3. (Opcional) **Senha:** em `.github/workflows/checklist.yml` muda `USAR_SENHA: "false"` para `"true"` e cria o secret em **Settings → Secrets and variables → Actions**
    - Nome: `SITE_PASSWORD` · Valor: a senha do site.
    O URL do Pages é público, e é esta senha que protege a página (encriptada com StatiCrypt).
    Sem o secret, o workflow falha de propósito e não publica nada.
