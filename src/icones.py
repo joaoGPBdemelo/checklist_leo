@@ -66,8 +66,18 @@ def injetar(html: str) -> str:
     return html[:i] + "\n" + HEAD + html[i:]
 
 
+def lembrar_por_defeito(html: str) -> str:
+    """Deixa 'Lembrar neste dispositivo' já marcado na página de senha,
+    para não pedir a senha a cada troca entre Rekovery e Léo."""
+    alvo = 'id="staticrypt-remember"'
+    if alvo in html and alvo + " checked" not in html:
+        html = html.replace(alvo, alvo + " checked", 1)
+    return html
+
+
 if __name__ == "__main__":
     for f in sys.argv[1:]:
         p = Path(f)
-        p.write_text(injetar(p.read_text(encoding="utf-8")), encoding="utf-8")
-        print(f"ícones em {p}")
+        html = lembrar_por_defeito(injetar(p.read_text(encoding="utf-8")))
+        p.write_text(html, encoding="utf-8")
+        print(f"ícones + lembrar em {p}")
