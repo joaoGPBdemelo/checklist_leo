@@ -47,6 +47,7 @@ jobs:
         run: |
           npx --yes staticrypt@3 site/index.html site/leo.html \
             -p "$SITE_PASSWORD" -d site --short --remember 30 \
+            --salt 5538935830e4224ffe5acd3386f523e0 \
             --template-title "Rekovery · Checklist" \
             --template-instructions "Introduz a senha para ver as despesas." \
             --template-button "Entrar" \
