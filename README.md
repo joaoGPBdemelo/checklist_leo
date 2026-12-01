@@ -1,0 +1,79 @@
+# Rekovery · Checklist de despesas
+
+Site estático que todos os dias às 00:00 (UTC) lê o export financeiro da Rekovery,
+compara cada saída com o orçamento/metas e publica:
+
+- **Checklist do mês**: cada despesa prevista (aluguel, contabilidade, segurança social,
+  pró-labore…) como ✅ paga, ⏳ por pagar ou 🔴 atrasada, conforme o dia de vencimento.
+- **Gasto vs meta por grupo**: gasto real vs **teto fixo** (Corte) e vs **teto dinâmico**
+  (Meta % × entradas do mês).
+- **Saídas do mês**: todas as saídas com grupo/item atribuído; as não classificadas ficam
+  a amarelo para rever.
+
+O site só mostra **saídas** e o **total** de entradas.
+
+> ⚠️ **Este repositório é público.** Nunca envies o export original do app para `data/`:
+> ele tem nomes, telefones e emails de pacientes. Passa sempre primeiro pelo script de limpeza:
+>
+> ```bash
+> python src/limpar_export.py ~/Downloads/export_XX-XX-XXXX_XX-XX-XXXX.xlsx
+> ```
+>
+> Ele deixa só as colunas de que o site precisa (data, descrição, valor, tipo, status,
+> categoria, método) e troca a descrição de todas as entradas por "Entrada". O ficheiro
+> limpo vai para `data/`, e é esse que envias.
+
+```
+data/                  ← exports do app (.xlsx)
+config/orcamento.yaml  ← grupos, tetos, metas e itens da checklist
+src/build.py           ← lê, classifica, compara
+src/template.html      ← layout do site
+.github/workflows/checklist.yml  ← corre todo dia + publica no GitHub Pages
+```
+
+## Pôr online (uma vez)
+
+1. Repositório: `joaoGPBdemelo/checklist_leo` (público, só com exports limpos).
+2. **Settings → Pages → Build and deployment → Source: _GitHub Actions_.**
+3. **Settings → Secrets and variables → Actions → New repository secret**
+   - Nome: `SITE_PASSWORD` · Valor: a senha do site.
+   O URL do Pages é público, e é esta senha que protege a página (encriptada com StatiCrypt).
+   Sem o secret, o workflow falha de propósito e não publica nada.
+4. **Actions → Checklist diário → Run workflow** para correr a primeira vez.
+   O link do site aparece no job `deploy`.
+
+## Atualizar os dados
+
+Exporta do app, corre `python src/limpar_export.py <export>` e envia o ficheiro limpo de
+`data/`. Pelo site do GitHub é **Add file → Upload files** (escolhe a pasta `data`). Cada upload dispara o workflow na hora, e além disso ele
+corre sozinho todo dia às 00:00 para atualizar os estados "por pagar" / "atrasado".
+
+Podes deixar vários exports na pasta. Quando os períodos se sobrepõem, vale o export que
+chega mais longe no tempo.
+
+## Mudar o orçamento
+
+Tudo está em `config/orcamento.yaml`:
+
+- `grupos`: teto fixo e meta % de cada grupo.
+- `categorias_para_grupo`: categoria do app → grupo.
+- `itens`: a checklist. Cada item tem nome, grupo, previsto, dia de vencimento e as regras
+  para reconhecer o lançamento (`categorias` e/ou `descricao`, que é uma regex sem acentos).
+  Usa `meses: [1, 7]` para itens semestrais ou `opcional: true` para itens que não
+  devem aparecer como atrasados.
+
+## Testar no computador
+
+```bash
+pip install -r requirements.txt
+python src/build.py                    # hoje
+python src/build.py --hoje 2026-11-15  # simula outra data
+open site/index.html
+```
+
+## Notas
+
+- O cron do GitHub é em UTC: `0 0 * * *` = 00:00 em Lisboa no inverno e 01:00 no verão.
+  À meia-noite o GitHub costuma atrasar os jobs alguns minutos.
+- Status: **pago** (há lançamento no mês), **pago acima** (>10% acima do previsto),
+  **por pagar** (ainda dentro do prazo), **atrasado** (passou o dia sem lançamento).

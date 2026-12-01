@@ -1,0 +1,180 @@
+# =====================================================================
+#  Rekovery · Orçamento e checklist de despesas
+#  Edita este ficheiro para mudar tetos, metas e itens da checklist.
+# =====================================================================
+
+moeda: "€"
+fuso_horario: Europe/Lisbon
+
+# ---------------------------------------------------------------------
+# GRUPOS (vêm da planilha_metas_rk: "Corte" e "Meta %")
+#   teto      -> valor máximo fixo por mês
+#   meta_pct  -> % do faturamento (entradas) do mês -> teto dinâmico
+# ---------------------------------------------------------------------
+grupos:
+  Contas fixas:    { teto: 1050,  meta_pct: 19.09 }
+  Funcionários:    { teto: 250,   meta_pct: 4.55 }
+  Insumos:         { teto: 137.5, meta_pct: 2.5 }
+  Imposto:         { teto: 440,   meta_pct: 8.0 }
+  Extra:           { teto: 275,   meta_pct: 5.0 }
+  Prolabore:       { teto: 990,   meta_pct: 18.0 }
+  Marketing:       { teto: 500,   meta_pct: 9.09 }
+  Cotas:           { teto: 200,   meta_pct: 3.64 }
+  Equipamentos:    { teto: 275,   meta_pct: 5.0 }
+  Investimento Rk: { teto: 550,   meta_pct: 10.0 }
+
+# Categoria do export -> grupo da meta (usado quando a saída
+# não corresponde a nenhum item da checklist abaixo).
+categorias_para_grupo:
+  Aluguel: Contas fixas
+  Água e Esgoto: Contas fixas
+  Energia: Contas fixas
+  Telefonia e Internet: Contas fixas
+  Segurança e Monitoramento: Contas fixas
+  Seguro: Contas fixas
+  Assinaturas e serviços: Contas fixas
+  Contabilidade e Jurídico: Contas fixas
+  Impostos: Imposto
+  Salários e Benefícios: Funcionários
+  Publicidade e Propaganda: Marketing
+  Sites e Marketing Digital: Marketing
+  Equipamentos: Equipamentos
+  Insumos: Insumos
+  Investimentos: Investimento Rk
+  Licenças e Alvarás: Extra
+  Eventos: Extra
+  Transporte: Extra
+  Educação: Extra
+  Retirada: Extra
+
+# Saídas cuja categoria não está acima (ex.: "Outra") caem aqui
+# e aparecem como "não classificadas" no site para revisão.
+grupo_padrao: Extra
+
+# ---------------------------------------------------------------------
+# ITENS DA CHECKLIST
+#   nome        -> texto que aparece no site
+#   grupo       -> grupo da meta
+#   previsto    -> valor esperado no mês
+#   dia         -> dia limite de pagamento (31 = último dia do mês)
+#   categorias  -> categorias do export que contam para este item
+#   descricao   -> expressão regular procurada na descrição
+#                  (sem acentos e sem maiúsculas: "pro.?labore" apanha
+#                   "Pró labore", "Pro-labore", "Pró-labore - Léo")
+#   meses       -> (opcional) só esperado nestes meses, ex.: [1, 7]
+#   opcional    -> (opcional) true = aparece se for pago, nunca "atrasado"
+#
+#   Uma saída conta para o PRIMEIRO item que corresponder (ordem importa).
+# ---------------------------------------------------------------------
+itens:
+  # --- Contas fixas ---
+  - nome: Aluguel
+    grupo: Contas fixas
+    previsto: 800
+    dia: 5
+    categorias: [Aluguel]
+    descricao: "aluguel"
+
+  - nome: Contabilidade (mensal)
+    grupo: Contas fixas
+    previsto: 70
+    dia: 5
+    descricao: "^contabilidade"
+
+  - nome: Seguro
+    grupo: Contas fixas
+    previsto: 100
+    dia: 10
+    categorias: [Seguro]
+    descricao: "seguro"
+
+  - nome: Alarme
+    grupo: Contas fixas
+    previsto: 48.46
+    dia: 5
+    categorias: [Segurança e Monitoramento]
+    descricao: "alarme"
+
+  - nome: Telefonia
+    grupo: Contas fixas
+    previsto: 30
+    dia: 5
+    categorias: [Telefonia e Internet]
+    descricao: "telefon|internet"
+
+  - nome: Água
+    grupo: Contas fixas
+    previsto: 30
+    dia: 25
+    categorias: [Água e Esgoto]
+    descricao: "^agua"
+
+  - nome: Energia
+    grupo: Contas fixas
+    previsto: 75
+    dia: 25
+    categorias: [Energia]
+    descricao: "energia|luz|eletricidade"
+
+  - nome: Licença Audiogest
+    grupo: Contas fixas
+    previsto: 31.26
+    dia: 31
+    descricao: "audiogest"
+    opcional: true
+
+  # --- Funcionários ---
+  - nome: Secretária
+    grupo: Funcionários
+    previsto: 200
+    dia: 15
+    descricao: "secretaria"
+
+  - nome: Salário Inês
+    grupo: Funcionários
+    previsto: 1000
+    dia: 10
+    descricao: "salario"
+
+  # --- Prolabore ---
+  - nome: Pró-labore Léo
+    grupo: Prolabore
+    previsto: 990
+    dia: 31
+    descricao: "pro.?labore"
+
+  # --- Imposto ---
+  - nome: Segurança Social
+    grupo: Imposto
+    previsto: 440
+    dia: 20
+    descricao: "seguranca social"
+
+  # --- Marketing ---
+  - nome: Marketing mensal
+    grupo: Marketing
+    previsto: 400
+    dia: 5
+    descricao: "^(mkt|marketing)"
+
+  # --- Cotas ---
+  - nome: Cota Inês
+    grupo: Cotas
+    previsto: 200
+    dia: 10
+    descricao: "cota"
+
+  # --- Extra ---
+  - nome: Função (consultoria financeira)
+    grupo: Extra
+    previsto: 250
+    dia: 5
+    descricao: "^funcao"
+
+  # --- Investimento ---
+  - nome: Poupança / Investimento
+    grupo: Investimento Rk
+    previsto: 550
+    dia: 28
+    categorias: [Investimentos]
+    descricao: "poupanca|investimento"

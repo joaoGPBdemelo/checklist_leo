@@ -1,0 +1,71 @@
+name: Checklist diário
+
+on:
+  schedule:
+    # 00:00 UTC todos os dias (= 00:00 em Lisboa no inverno, 01:00 no verão)
+    - cron: "0 0 * * *"
+  workflow_dispatch:        # botão "Run workflow" para correr à mão
+  push:
+    branches: [main]
+    paths: ["data/**", "config/**", "src/**", ".github/workflows/**"]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      SITE_PASSWORD: ${{ secrets.SITE_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Instalar dependências
+        run: pip install -r requirements.txt
+
+      - name: Gerar site
+        run: python src/build.py
+
+      - name: Exigir senha
+        if: ${{ env.SITE_PASSWORD == '' }}
+        run: |
+          echo "::error::Cria o secret SITE_PASSWORD (Settings > Secrets and variables > Actions). O site não é publicado sem senha."
+          exit 1
+
+      - name: Proteger com senha (StatiCrypt)
+        run: |
+          npx --yes staticrypt@3 site/index.html \
+            -p "$SITE_PASSWORD" -d site --short --remember 30 \
+            --template-title "Rekovery · Checklist" \
+            --template-instructions "Introduz a senha para ver as despesas." \
+            --template-button "Entrar" \
+            --template-placeholder "Senha" \
+            --template-remember "Lembrar neste dispositivo" \
+            --template-error "Senha incorreta"
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

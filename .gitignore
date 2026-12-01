@@ -1,0 +1,6 @@
+site/
+__pycache__/
+.venv/
+.staticrypt.json
+~$*.xlsx
+.DS_Store
