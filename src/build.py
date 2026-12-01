@@ -23,6 +23,9 @@ from zoneinfo import ZoneInfo
 import pandas as pd
 import yaml
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from icones import copiar_assets, injetar  # noqa: E402
+
 ROOT = Path(__file__).resolve().parent.parent
 DATA_DIR = ROOT / "data"
 CONFIG = ROOT / "config" / "orcamento.yaml"
@@ -242,9 +245,10 @@ def main():
     dados = construir(df, cfg, hoje)
 
     OUT_DIR.mkdir(exist_ok=True)
+    copiar_assets()
     html = TEMPLATE.read_text(encoding="utf-8").replace(
         "/*__DADOS__*/null", json.dumps(dados, ensure_ascii=False))
-    (OUT_DIR / "index.html").write_text(html, encoding="utf-8")
+    (OUT_DIR / "index.html").write_text(injetar(html), encoding="utf-8")
 
     # Página manual do Léo (só configuração; os gastos ficam no navegador)
     cfg_leo_path = ROOT / "config" / "leo.yaml"
@@ -252,7 +256,7 @@ def main():
         cfg_leo = yaml.safe_load(cfg_leo_path.read_text(encoding="utf-8"))
         html_leo = (ROOT / "src" / "template_leo.html").read_text(encoding="utf-8").replace(
             "/*__CONFIG__*/null", json.dumps(cfg_leo, ensure_ascii=False))
-        (OUT_DIR / "leo.html").write_text(html_leo, encoding="utf-8")
+        (OUT_DIR / "leo.html").write_text(injetar(html_leo), encoding="utf-8")
         print(f"  página do Léo gerada em {OUT_DIR / 'leo.html'}")
 
     m = dados["meses"][dados["mes_atual"]]

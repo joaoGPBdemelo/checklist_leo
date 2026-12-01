@@ -52,7 +52,12 @@ jobs:
             --template-button "Entrar" \
             --template-placeholder "Senha" \
             --template-remember "Lembrar neste dispositivo" \
-            --template-error "Senha incorreta"
+            --template-error "Senha incorreta" \
+            --template-color-primary "#49ab00" \
+            --template-color-secondary "#000000"
+
+      - name: Ícones na página de senha
+        run: python src/icones.py site/index.html site/leo.html
 
       - uses: actions/configure-pages@v5
 
