@@ -19,7 +19,6 @@ grupos:
   Extra:           { teto: 275,   meta_pct: 5.0 }
   Prolabore:       { teto: 990,   meta_pct: 18.0 }
   Marketing:       { teto: 500,   meta_pct: 9.09 }
-  Cotas:           { teto: 200,   meta_pct: 3.64 }
   Equipamentos:    { teto: 275,   meta_pct: 5.0 }
   Investimento Rk: { teto: 550,   meta_pct: 10.0 }
 
@@ -156,13 +155,6 @@ itens:
     previsto: 400
     dia: 5
     descricao: "^(mkt|marketing)"
-
-  # --- Cotas ---
-  - nome: Cota Inês
-    grupo: Cotas
-    previsto: 200
-    dia: 10
-    descricao: "cota"
 
   # --- Extra ---
   - nome: Função (consultoria financeira)
