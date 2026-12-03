@@ -14,6 +14,7 @@ import argparse
 import calendar
 import json
 import re
+import subprocess
 import sys
 import unicodedata
 from datetime import date, datetime
@@ -56,13 +57,46 @@ def norm(txt) -> str:
 
 
 # ---------------------------------------------------------------- leitura
+RE_PERIODO = re.compile(r"(\d{2})-(\d{2})-(\d{4})_(\d{2})-(\d{2})-(\d{4})")
+
+
+def periodo_do_export(f: Path, df: pd.DataFrame):
+    """Período coberto pelo export: vem do nome que a Vedius dá ao ficheiro
+    (export_01-12-2026_31-12-2026.xlsx); senão, das datas dos lançamentos."""
+    m = RE_PERIODO.search(f.name)
+    if m:
+        d1, m1, a1, d2, m2, a2 = map(int, m.groups())
+        try:
+            return pd.Timestamp(a1, m1, d1), pd.Timestamp(a2, m2, d2)
+        except ValueError:
+            pass
+    if df.empty:
+        return pd.Timestamp.max, pd.Timestamp.min  # não substitui nada
+    return df["data"].min(), df["data"].max()
+
+
+def quando_enviado(f: Path) -> float:
+    """Momento em que o ficheiro entrou no repositório (commit no git);
+    se ainda não está no git, usa a data de modificação do ficheiro."""
+    try:
+        out = subprocess.run(
+            ["git", "log", "-1", "--format=%ct", "--", f.name],
+            cwd=f.parent, capture_output=True, text=True, timeout=10,
+        ).stdout.strip()
+        if out:
+            return float(out)
+    except (OSError, subprocess.SubprocessError):
+        pass
+    return f.stat().st_mtime + 1e10  # ficheiros novos/locais passam à frente
+
+
 def ler_exports() -> pd.DataFrame:
     ficheiros = sorted(DATA_DIR.glob("*.xlsx"))
     ficheiros = [f for f in ficheiros if not f.name.startswith("~$")]
     if not ficheiros:
         sys.exit("Nenhum export .xlsx encontrado em data/")
 
-    frames = []
+    exports = []  # (quando_enviado, ini, fim, df, nome)
     for f in ficheiros:
         df = pd.read_excel(f, usecols=lambda c: c in COLS)
         falta = set(COLS) - set(df.columns)
@@ -71,21 +105,23 @@ def ler_exports() -> pd.DataFrame:
         df = df.rename(columns=COLS)
         df["data"] = pd.to_datetime(df["data"], dayfirst=True, errors="coerce")
         df = df.dropna(subset=["data"])
-        if not df.empty:
-            frames.append(df)
-        print(f"  lido {f.name}: {len(df)} linhas")
+        ini, fim = periodo_do_export(f, df)
+        exports.append((quando_enviado(f), ini, fim, df, f.name))
+        print(f"  lido {f.name}: {len(df)} linhas · período {ini:%d/%m/%Y}–{fim:%d/%m/%Y}")
 
-    # Exports com períodos sobrepostos: o export que chega mais longe no
-    # tempo manda no seu intervalo de datas (não se apagam lançamentos
-    # iguais legítimos, ex.: dois "1 sessão 30€" no mesmo dia).
-    frames.sort(key=lambda d: (d["data"].max(), len(d)))
-    final = pd.DataFrame()
-    for d in frames:
-        ini, fim = d["data"].min(), d["data"].max()
-        if not final.empty:
-            final = final[(final["data"] < ini) | (final["data"] > fim)]
+    # Exports com períodos sobrepostos: o ficheiro enviado mais recentemente
+    # manda no seu período (substitui o que os anteriores diziam para essas
+    # datas). Não se apagam lançamentos iguais legítimos de um mesmo export,
+    # ex.: dois "1 sessão 30€" no mesmo dia.
+    exports.sort(key=lambda e: e[0])
+    final = pd.DataFrame(columns=list(COLS.values()))
+    for _, ini, fim, d, _nome in exports:
+        final = final[(final["data"] < ini) | (final["data"] > fim)]
         final = pd.concat([final, d], ignore_index=True)
     df = final
+    if df.empty:
+        sys.exit("Os exports não têm lançamentos com data válida.")
+    df["data"] = pd.to_datetime(df["data"])
     df["valor"] = pd.to_numeric(df["valor"], errors="coerce").fillna(0.0)
     df = df.dropna(subset=["data"])
     df["status"] = df["status"].fillna("").astype(str)

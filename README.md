@@ -48,8 +48,10 @@ Exporta do app, corre `python src/limpar_export.py <export>` e envia o ficheiro 
 `data/`. Pelo site do GitHub é **Add file → Upload files** (escolhe a pasta `data`). Cada upload dispara o workflow na hora, e além disso ele
 corre sozinho todo dia às 00:00 para atualizar os estados "por pagar" / "atrasado".
 
-Podes deixar vários exports na pasta. Quando os períodos se sobrepõem, vale o export que
-chega mais longe no tempo.
+Podes deixar vários exports na pasta. O período de cada um vem do nome que a Vedius dá ao
+ficheiro (`export_01-12-2026_31-12-2026.xlsx` = 1 a 31 de dezembro). Quando os períodos se
+sobrepõem, **o ficheiro enviado mais recentemente manda no seu período**. Para corrigir um mês
+antigo, basta exportar só esse mês e enviar.
 
 ## Mudar o orçamento
 
