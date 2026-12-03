@@ -73,7 +73,7 @@ open site/index.html
 
 ## Notas
 
-- O cron do GitHub é em UTC: `0 0 * * *` = 00:00 em Lisboa no inverno e 01:00 no verão.
+- Corre às 00:17 e às 06:23 UTC (Lisboa: igual no inverno, +1h no verão). Às 00:00 em ponto o GitHub atrasa ou salta agendamentos.
   À meia-noite o GitHub costuma atrasar os jobs alguns minutos.
 - Status: **pago** (há lançamento no mês), **pago acima** (>10% acima do previsto),
   **por pagar** (ainda dentro do prazo), **atrasado** (passou o dia sem lançamento).

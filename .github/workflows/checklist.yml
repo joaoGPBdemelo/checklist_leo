@@ -2,8 +2,10 @@ name: Checklist diário
 
 on:
   schedule:
-    # 00:00 UTC todos os dias (= 00:00 em Lisboa no inverno, 01:00 no verão)
-    - cron: "0 0 * * *"
+    # 00:17 UTC todos os dias (fora do minuto de pico do GitHub, que atrasa
+    # ou salta agendamentos às 00:00) + 06:23 UTC como reserva.
+    - cron: "17 0 * * *"
+    - cron: "23 6 * * *"
   workflow_dispatch:        # botão "Run workflow" para correr à mão
   push:
     branches: [main]
