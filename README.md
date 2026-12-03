@@ -82,10 +82,12 @@ open site/index.html
 
 ## Página do Léo (checklist manual)
 
-`leo.html` (separador **Léo** no topo do site) serve para lançar à mão os gastos pessoais do Léo
-por categoria. A página soma tudo e compara com a meta do mês (teto fixo e Meta % × renda).
+`leo.html` (separador **Léo** no topo do site) serve para lançar à mão as saídas pessoais do Léo,
+em três blocos, cada um com o seu formulário: **Saídas** (dia a dia), **Viagem, Educação e Saúde**
+(à parte) e **Investimentos** (quadrante próprio). A página soma tudo e compara com a meta do mês
+(teto fixo e Meta % × renda).
 
-- As categorias e as metas estão em `config/leo.yaml`.
+- As categorias, o bloco de cada uma e as metas estão em `config/leo.yaml` (a Saúde ainda não tem meta).
 - Os lançamentos ficam guardados **no navegador** onde foram feitos, por isso não passam
   pelo GitHub nem sincronizam entre aparelhos.
 - Usa **Exportar cópia** de vez em quando para teres cópia de segurança. Usa
