@@ -88,8 +88,20 @@ em três blocos, cada um com o seu formulário: **Saídas** (dia a dia), **Viage
 (teto fixo e Meta % × renda).
 
 - As categorias, o bloco de cada uma e as metas estão em `config/leo.yaml` (a Saúde ainda não tem meta).
-- Os lançamentos ficam guardados **no navegador** onde foram feitos, por isso não passam
-  pelo GitHub nem sincronizam entre aparelhos.
-- Usa **Exportar cópia** de vez em quando para teres cópia de segurança. Usa
-  **Importar cópia** para passar os dados para outro aparelho (substitui o que lá estiver).
-- Limpar os dados do navegador apaga os lançamentos. Exporta antes.
+- **Os lançamentos são iguais em todos os aparelhos.** Ficam guardados no ficheiro `leo.json` do
+  repositório **privado** `joaoGPBdemelo/checklist_leo_dados`, não neste repositório público.
+- Sem rede, as alterações ficam guardadas no aparelho e são enviadas quando houver ligação.
+- **Exportar cópia** e **Importar cópia** continuam disponíveis como cópia de segurança.
+
+### Ligar a sincronização (uma vez)
+
+1. Cria o repositório privado: github.com/new → nome `checklist_leo_dados` → **Private** →
+   marca **Add a README file** → **Create repository**.
+2. Cria um token: github.com/settings/personal-access-tokens/new
+   - **Repository access → Only select repositories →** `checklist_leo_dados`
+   - **Permissions → Repository permissions → Contents → Read and write**
+   - **Generate token** e copia o valor (`github_pat_…`).
+3. Em **cada aparelho** (telemóvel e computador), abre a página do Léo → **⚙ Sincronização** →
+   cola o token → **Ligar**. O que esse aparelho já tinha lançado é juntado automaticamente.
+
+O token fica guardado só no navegador desse aparelho e só dá acesso a esse repositório privado.

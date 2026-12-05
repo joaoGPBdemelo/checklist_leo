@@ -12,6 +12,12 @@
 
 moeda: "€"
 
+# Onde ficam os lançamentos (repositório PRIVADO, igual em todos os aparelhos).
+# Cada aparelho liga-se uma vez com um token do GitHub (⚙ Sincronização).
+sync:
+  repo: joaoGPBdemelo/checklist_leo_dados
+  caminho: leo.json
+
 # Renda mensal de referência. A página deixa mudar a renda em cada mês;
 # a meta dinâmica de cada categoria = meta_pct × renda do mês.
 renda_padrao: 2000

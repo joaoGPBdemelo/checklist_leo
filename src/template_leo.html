@@ -58,6 +58,8 @@
   form.add.no-cat{grid-template-columns:.8fr 1.6fr .9fr auto}
   .grid2 form.add,.grid2 form.add.no-cat{grid-template-columns:1fr 1fr}
   @media (max-width:760px){form.add,form.add.no-cat{grid-template-columns:1fr 1fr}}
+  form.syncform{display:grid;grid-template-columns:1fr auto auto;gap:8px}
+  form.syncform input{border:1px solid var(--line);background:var(--bg);border-radius:9px;padding:9px 10px;min-width:0}
   form.add input,form.add select{border:1px solid var(--line);background:var(--bg);border-radius:9px;padding:9px 10px;min-width:0}
   section.inv form.add input{background:var(--card)}
   .btn{border:0;border-radius:9px;padding:9px 16px;font-weight:600;cursor:pointer;background:var(--accent);color:#fff}
@@ -156,8 +158,19 @@
     </div>
   </section>
 
+  <section id="painelSync" hidden>
+    <h2>Sincronização entre aparelhos</h2>
+    <p class="sub">Os lançamentos ficam num repositório privado do GitHub (<b id="syncRepo"></b>) e aparecem iguais no telemóvel e no computador. Cola aqui o token do GitHub uma vez em cada aparelho. O que este aparelho já tinha é juntado automaticamente.</p>
+    <form class="syncform" id="formSync">
+      <input id="tokenIn" type="password" placeholder="Token do GitHub (github_pat_…)" aria-label="Token do GitHub" autocomplete="off">
+      <button class="btn" type="submit">Ligar</button>
+      <button class="btn ghost" type="button" id="desligar">Desligar</button>
+    </form>
+  </section>
+
   <footer>
-    <span>Os dados ficam guardados neste navegador.</span>
+    <span id="sync"></span>
+    <button class="btn ghost" id="abrirSync">⚙ Sincronização</button>
     <button class="btn ghost" id="exp">Exportar cópia</button>
     <label class="btn ghost" style="display:inline-block">Importar cópia<input id="imp" type="file" accept="application/json" hidden></label>
   </footer>
@@ -178,20 +191,112 @@ const cats = CFG.categorias.map(c => ({ bloco: "saida", ...c }));
 const catsDo = b => cats.filter(c => c.bloco === b);
 const blocoDe = nome => (cats.find(c => c.nome === nome) || {}).bloco || "saida";
 
-// ---------- armazenamento (localStorage, com fallback em memória)
-let mem = { meses:{} }, persiste = true;
+// ---------- armazenamento
+// Fonte da verdade: ficheiro JSON num repositório PRIVADO do GitHub (igual em
+// todos os aparelhos). O navegador guarda uma cópia local + uma fila de
+// alterações ainda por enviar (para funcionar sem rede).
+const SYNC = Object.assign({ repo: "", caminho: "leo.json" }, CFG.sync || {});
+const K_TOKEN = "leo-gh-token", K_FILA = "leo-sync-fila", K_MIGR = "leo-sync-migrado";
+let mem = { meses:{} }, fila = [], persiste = true;
+
+const ls = {
+  get(k, def){ try { const v = localStorage.getItem(k); return v === null ? def : JSON.parse(v); } catch(e){ persiste = false; return def; } },
+  set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){ persiste = false; } },
+  del(k){ try { localStorage.removeItem(k); } catch(e){} },
+};
 function carregar(){
-  try { const raw = localStorage.getItem(KEY); if (raw) mem = JSON.parse(raw); }
-  catch(e){ persiste = false; }
+  mem = ls.get(KEY, { meses:{} }) || { meses:{} };
   if (!mem.meses) mem.meses = {};
+  fila = ls.get(K_FILA, []) || [];
 }
-function guardar(){
-  if (!persiste) return;
-  try { localStorage.setItem(KEY, JSON.stringify(mem)); }
-  catch(e){ persiste = false; aviso("Não foi possível guardar neste navegador. Exporta uma cópia antes de fechar."); }
-}
+function guardarLocal(){ ls.set(KEY, mem); ls.set(K_FILA, fila); }
 function aviso(t){ $("aviso").textContent = t; $("aviso").hidden = !t; }
 function mesData(k){ if (!mem.meses[k]) mem.meses[k] = { renda:null, gastos:[] }; return mem.meses[k]; }
+
+// Alterações como operações (repetíveis sem duplicar)
+function aplicarOp(d, op){
+  if (!d.meses) d.meses = {};
+  const m = k => (d.meses[k] = d.meses[k] || { renda:null, gastos:[] });
+  if (op.tipo === "add") { const g = m(op.mes).gastos; if (!g.some(x => x.id === op.item.id)) g.push(op.item); }
+  else if (op.tipo === "del") { const mm = d.meses[op.mes]; if (mm) mm.gastos = mm.gastos.filter(x => x.id !== op.id); }
+  else if (op.tipo === "renda") { m(op.mes).renda = op.valor; }
+  else if (op.tipo === "substituir") { d.meses = JSON.parse(JSON.stringify(op.dados.meses || {})); }
+  return d;
+}
+function aplicar(op){
+  aplicarOp(mem, op); fila.push(op); guardarLocal(); render(); sincronizar();
+}
+// Junta dados de um aparelho com os da nuvem (só na 1.ª ligação de cada aparelho)
+function juntar(remoto, local){
+  const d = JSON.parse(JSON.stringify(remoto || { meses:{} })); if (!d.meses) d.meses = {};
+  for (const [k, ml] of Object.entries((local || {}).meses || {})) {
+    const mr = d.meses[k] = d.meses[k] || { renda:null, gastos:[] };
+    for (const g of ml.gastos || []) if (!mr.gastos.some(x => x.id === g.id)) mr.gastos.push(g);
+    if (mr.renda == null && ml.renda != null) mr.renda = ml.renda;
+  }
+  return d;
+}
+const temDados = d => Object.values((d||{}).meses || {}).some(m => (m.gastos||[]).length || m.renda != null);
+
+// ---------- GitHub (Contents API)
+const b64enc = s => { const b = new TextEncoder().encode(s); let t = ""; for (const x of b) t += String.fromCharCode(x); return btoa(t); };
+const b64dec = s => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g, "")), c => c.charCodeAt(0)));
+const urlFicheiro = () => `https://api.github.com/repos/${SYNC.repo}/contents/${SYNC.caminho}`;
+function cab(token){ return { "Authorization": `Bearer ${token}`, "Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28" }; }
+async function lerRemoto(token){
+  const r = await fetch(urlFicheiro(), { headers: cab(token), cache: "no-store" });
+  if (r.status === 404) return { dados: null, sha: null };
+  if (r.status === 401 || r.status === 403) throw Object.assign(new Error("token"), { auth: true });
+  if (!r.ok) throw new Error("HTTP " + r.status);
+  const j = await r.json();
+  return { dados: JSON.parse(b64dec(j.content)), sha: j.sha };
+}
+async function escreverRemoto(token, dados, sha){
+  const body = { message: `Léo: atualização ${new Date().toISOString()}`, content: b64enc(JSON.stringify(dados, null, 1)) };
+  if (sha) body.sha = sha;
+  const r = await fetch(urlFicheiro(), { method: "PUT", headers: { ...cab(token), "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  if (r.status === 409 || r.status === 422) return false;            // alguém escreveu entretanto
+  if (r.status === 401 || r.status === 403) throw Object.assign(new Error("token"), { auth: true });
+  if (!r.ok) throw new Error("HTTP " + r.status);
+  return true;
+}
+
+// ---------- sincronização
+let aSincronizar = false, deNovo = false;
+function estado(txt, cor){ const el = $("sync"); el.textContent = txt; el.style.color = cor || ""; }
+async function sincronizar(){
+  const token = ls.get(K_TOKEN, "");
+  if (!token || !SYNC.repo) {
+    estado(fila.length || temDados(mem) ? "Sincronização desligada: os dados estão só neste aparelho" : "Sincronização desligada", "var(--warn)");
+    return;
+  }
+  if (aSincronizar) { deNovo = true; return; }
+  aSincronizar = true;
+  estado("A sincronizar…");
+  try {
+    for (let tentativa = 0; tentativa < 4; tentativa++) {
+      const { dados, sha } = await lerRemoto(token);
+      const migrado = ls.get(K_MIGR, false);
+      const enviadas = fila.length;
+      let d = dados || { meses:{} };
+      if (!migrado) d = juntar(d, mem);                       // 1.ª vez: junta o que este aparelho tinha
+      else for (const op of fila.slice(0, enviadas)) aplicarOp(d, op);
+      const mudou = !migrado || enviadas > 0 || !dados;
+      if (mudou && !(await escreverRemoto(token, d, sha))) continue;   // conflito: tenta outra vez
+      fila = fila.slice(enviadas);                            // alterações feitas durante o envio ficam
+      mem = d; for (const op of fila) aplicarOp(mem, op);
+      ls.set(K_MIGR, true); guardarLocal(); render();
+      const h = new Date(); estado(`Sincronizado ✓ ${pad(h.getHours())}:${pad(h.getMinutes())}`, "var(--ok)");
+      break;
+    }
+  } catch (e) {
+    if (e.auth) estado("Token inválido ou sem acesso ao repositório — abre ⚙ Sincronização", "var(--bad)");
+    else estado(`Sem ligação · ${fila.length} alteração(ões) por enviar (ficam guardadas)`, "var(--warn)");
+  } finally {
+    aSincronizar = false;
+    if (deNovo) { deNovo = false; sincronizar(); }
+  }
+}
 
 // ---------- mês
 const hoje = new Date();
@@ -225,11 +330,10 @@ document.querySelectorAll("form.add").forEach(form => {
     const valor = parseFloat(form.valor.value), data = form.data.value;
     if (!(valor > 0) || !data) return;
     const k = data.slice(0,7);
-    mesData(k).gastos.push({ id: Date.now(), cat: form.cat.value, valor: Math.round(valor*100)/100, nota: form.nota.value.trim(), data });
-    guardar();
+    const item = { id: Date.now(), cat: form.cat.value, valor: Math.round(valor*100)/100, nota: form.nota.value.trim(), data };
     form.valor.value = ""; form.nota.value = "";
     if (k !== atual) atual = k;
-    render(); form.valor.focus();
+    aplicar({ tipo: "add", mes: k, item }); form.valor.focus();
   };
 });
 
@@ -319,7 +423,7 @@ $("mes").onchange = e => { if (e.target.value) { atual = e.target.value; render(
 $("filtro").onchange = renderTabela;
 $("renda").onchange = e => {
   const v = parseFloat(e.target.value);
-  mesData(atual).renda = isNaN(v) ? null : v; guardar(); render();
+  aplicar({ tipo: "renda", mes: atual, valor: isNaN(v) ? null : v });
 };
 document.querySelectorAll("section .cats").forEach(el => el.onclick = e => {
   const card = e.target.closest(".cat"); if (!card) return;
@@ -332,7 +436,7 @@ $("tbody").onclick = e => {
   const md = mesData(atual);
   const g = md.gastos.find(x => x.id == b.dataset.id);
   if (!g) return;
-  md.gastos = md.gastos.filter(x => x !== g); guardar(); render();
+  aplicar({ tipo: "del", mes: atual, id: g.id });
   aviso(`Apagado: ${g.cat} · ${fmt(g.valor)}`); setTimeout(()=>aviso(""), 2500);
 };
 $("exp").onclick = () => {
@@ -347,15 +451,40 @@ $("imp").onchange = async e => {
   try {
     const dados = JSON.parse(await f.text());
     if (!dados || typeof dados.meses !== "object") throw new Error("formato");
-    mem = dados; guardar(); render(); aviso("Cópia importada.");
+    aplicar({ tipo: "substituir", dados }); aviso("Cópia importada.");
     setTimeout(()=>aviso(""), 2500);
   } catch(err){ aviso("Ficheiro inválido: escolhe um ficheiro exportado desta página."); }
   e.target.value = "";
 };
 
+// ---------- painel de sincronização
+$("syncRepo").textContent = SYNC.repo || "(não configurado)";
+$("abrirSync").onclick = () => {
+  $("painelSync").hidden = !$("painelSync").hidden;
+  $("tokenIn").value = ""; $("tokenIn").placeholder = ls.get(K_TOKEN, "") ? "Token guardado neste aparelho ✓ (cola outro para trocar)" : "Token do GitHub (github_pat_…)";
+  if (!$("painelSync").hidden) $("painelSync").scrollIntoView({ behavior: "smooth" });
+};
+$("formSync").onsubmit = async e => {
+  e.preventDefault();
+  const t = $("tokenIn").value.trim(); if (!t) return;
+  estado("A testar o token…");
+  try { await lerRemoto(t); }
+  catch (err) { estado(err.auth ? "Token recusado: confirma o acesso ao repositório com permissão Contents" : "Sem ligação ao GitHub, tenta de novo", "var(--bad)"); return; }
+  ls.set(K_TOKEN, t); ls.del(K_MIGR);     // 1.ª ligação deste aparelho: junta o que já cá estava
+  $("painelSync").hidden = true; sincronizar();
+};
+$("desligar").onclick = () => {
+  ls.del(K_TOKEN); ls.del(K_MIGR);
+  $("painelSync").hidden = true; sincronizar();
+};
+
 carregar();
 if (!persiste) aviso("Este navegador não deixa guardar dados: os lançamentos perdem-se ao fechar. Usa Exportar cópia.");
 render();
+sincronizar();
+// ao voltar à página/app, vai buscar o que foi lançado noutro aparelho
+document.addEventListener("visibilitychange", () => { if (!document.hidden) sincronizar(); });
+window.addEventListener("online", () => sincronizar());
 </script>
 </body>
 </html>
