@@ -21,6 +21,7 @@ grupos:
   Marketing:       { teto: 500,   meta_pct: 9.09 }
   Equipamentos:    { teto: 275,   meta_pct: 5.0 }
   Investimento Rk: { teto: 550,   meta_pct: 10.0 }
+  Financeiro:      { teto: 0,     meta_pct: 0 }      # sem teto (Função Finance)
 
 # Categoria do export -> grupo da meta (usado quando a saída
 # não corresponde a nenhum item da checklist abaixo).
@@ -162,9 +163,9 @@ itens:
     dia: 5
     descricao: "^(mkt|marketing)"
 
-  # --- Extra ---
+  # --- Financeiro ---
   - nome: Função Finance
-    grupo: Extra
+    grupo: Financeiro
     previsto: null      # sem valor fixo: conta como pago com qualquer valor
     dia: 5
     descricao: "^funcao"
