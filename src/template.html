@@ -205,13 +205,13 @@ function render(){
     const escala = Math.max(g.teto, g.gasto, g.teto_dinamico) || 1;
     const larg = g.gasto/escala*100, mTeto = g.teto/escala*100, mDin = g.teto_dinamico/escala*100;
     return `<div class="grp">
-      <div class="top"><b>${esc(g.nome)}</b><span>${fmt(g.gasto)} <span class="meta">/ ${fmt(g.teto)}</span></span></div>
+      <div class="top"><b>${esc(g.nome)}</b><span>${fmt(g.gasto)} <span class="meta">/ ${g.teto ? fmt(g.teto) : "sem teto"}</span></span></div>
       <div class="bar" title="Teto fixo ${fmt(g.teto)} · Teto dinâmico ${fmt(g.teto_dinamico)}">
         <i class="${cls}" style="width:${Math.min(larg,100)}%"></i>
         ${g.teto_dinamico>0?`<u style="left:calc(${Math.min(mDin,100)}% - 1px)"></u>`:""}
       </div>
-      <div class="meta"><span>${g.teto? Math.round(pct)+"% do teto" : "sem teto"}${pct>100?` · <b style="color:var(--bad)">+${fmt(g.gasto-g.teto)}</b>`:""}</span>
-        <span>dinâmico ${g.meta_pct}% → ${fmt(g.teto_dinamico)}</span></div>
+      <div class="meta"><span>${g.teto? Math.round(pct)+"% do teto" : "sem meta definida"}${pct>100?` · <b style="color:var(--bad)">+${fmt(g.gasto-g.teto)}</b>`:""}</span>
+        <span>${g.meta_pct ? `dinâmico ${g.meta_pct}% → ${fmt(g.teto_dinamico)}` : ""}</span></div>
     </div>`;
   }).join("");
 
