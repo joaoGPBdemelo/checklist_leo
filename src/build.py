@@ -209,13 +209,13 @@ def construir(df: pd.DataFrame, cfg: dict, hoje: date) -> dict:
             lanc = s_mes[s_mes["item"] == it["id"]]
             pago = float(lanc["valor"].sum())
             venc = dia_vencimento(p.year, p.month, it["dia"])
-            st, dias = status_item(pago, float(it["previsto"]), venc, hoje,
+            st, dias = status_item(pago, float(it.get("previsto") or 0), venc, hoje,
                                    bool(it.get("opcional")))
             if st == "opcional":
                 continue  # opcional e não pago: não aparece
             lista.append({
                 "nome": it["nome"], "grupo": it["grupo"],
-                "previsto": float(it["previsto"]), "pago": round(pago, 2),
+                "previsto": float(it.get("previsto") or 0), "pago": round(pago, 2),
                 "vencimento": venc.isoformat(), "status": st, "dias": dias,
                 "datas_pagamento": sorted({d.strftime("%d/%m") for d in lanc["data"]}),
             })

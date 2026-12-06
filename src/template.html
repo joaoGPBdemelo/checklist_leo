@@ -190,11 +190,11 @@ function render(){
     else if (c.status==="atrasado") quando = `venceu a ${dataBR(c.vencimento)}`;
     else quando = `pago ${c.datas_pagamento.join(", ")}`;
     const dif = c.pago - c.previsto;
-    const difTxt = c.pago>0 && Math.abs(dif)>0.005 ? ` · ${dif>0?"+":""}${fmt(dif)} vs previsto` : "";
+    const difTxt = c.previsto>0 && c.pago>0 && Math.abs(dif)>0.005 ? ` · ${dif>0?"+":""}${fmt(dif)} vs previsto` : "";
     return `<li class="s-${c.status}">
       <div class="box">${c.status==="pago"||c.status==="acima"?"✓":(c.status==="atrasado"?"!":"")}</div>
       <div><div class="nm">${esc(c.nome)}</div><div class="meta">${esc(c.grupo)} · ${quando}${difTxt}</div></div>
-      <div class="right"><b>${fmt(c.pago>0?c.pago:c.previsto)}</b><span class="chip c-${c.status}">${LBL[c.status]}</span></div>
+      <div class="right"><b>${c.pago>0 ? fmt(c.pago) : (c.previsto>0 ? fmt(c.previsto) : "sem valor fixo")}</b><span class="chip c-${c.status}">${LBL[c.status]}</span></div>
     </li>`;
   }).join("") : `<li class="empty">Sem itens neste mês.</li>`;
 

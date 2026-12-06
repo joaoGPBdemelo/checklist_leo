@@ -54,7 +54,7 @@ grupo_padrao: Extra
 # ITENS DA CHECKLIST
 #   nome        -> texto que aparece no site
 #   grupo       -> grupo da meta
-#   previsto    -> valor esperado no mês
+#   previsto    -> valor esperado no mês (null = sem valor fixo)
 #   dia         -> dia limite de pagamento (31 = último dia do mês)
 #   categorias  -> categorias do export que contam para este item
 #   descricao   -> expressão regular procurada na descrição
@@ -163,9 +163,9 @@ itens:
     descricao: "^(mkt|marketing)"
 
   # --- Extra ---
-  - nome: Função (consultoria financeira)
+  - nome: Função Finance
     grupo: Extra
-    previsto: 250
+    previsto: null      # sem valor fixo: conta como pago com qualquer valor
     dia: 5
     descricao: "^funcao"
 
