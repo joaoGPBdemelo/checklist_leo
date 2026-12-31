@@ -26,6 +26,7 @@ import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from icones import copiar_assets, injetar  # noqa: E402
+from kpi import construir_kpi  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA_DIR = ROOT / "data"
@@ -46,6 +47,10 @@ COLS = {
     "Categoria": "categoria",
     "Método de pagamento": "metodo",
 }
+
+
+# Colunas opcionais (exports limpos a partir de dez/2026): alimentam a aba KPI
+OPC = {"Paciente": "paciente", "Serviço": "servico", "Sessões": "sessoes"}
 
 
 def norm(txt) -> str:
@@ -98,11 +103,14 @@ def ler_exports() -> pd.DataFrame:
 
     exports = []  # (quando_enviado, ini, fim, df, nome)
     for f in ficheiros:
-        df = pd.read_excel(f, usecols=lambda c: c in COLS)
+        df = pd.read_excel(f, usecols=lambda c: c in COLS or c in OPC)
         falta = set(COLS) - set(df.columns)
         if falta:
             sys.exit(f"{f.name}: faltam colunas {sorted(falta)}")
-        df = df.rename(columns=COLS)
+        df = df.rename(columns={**COLS, **OPC})
+        for c in OPC.values():
+            if c not in df.columns:
+                df[c] = None
         df["data"] = pd.to_datetime(df["data"], dayfirst=True, errors="coerce")
         df = df.dropna(subset=["data"])
         ini, fim = periodo_do_export(f, df)
@@ -114,7 +122,7 @@ def ler_exports() -> pd.DataFrame:
     # datas). Não se apagam lançamentos iguais legítimos de um mesmo export,
     # ex.: dois "1 sessão 30€" no mesmo dia.
     exports.sort(key=lambda e: e[0])
-    final = pd.DataFrame(columns=list(COLS.values()))
+    final = pd.DataFrame(columns=list(COLS.values()) + list(OPC.values()))
     for _, ini, fim, d, _nome in exports:
         final = final[(final["data"] < ini) | (final["data"] > fim)]
         final = pd.concat([final, d], ignore_index=True)
@@ -285,6 +293,14 @@ def main():
     html = TEMPLATE.read_text(encoding="utf-8").replace(
         "/*__DADOS__*/null", json.dumps(dados, ensure_ascii=False))
     (OUT_DIR / "index.html").write_text(injetar(html), encoding="utf-8")
+
+    # Aba KPI (indicadores da clínica: exports + fichas de atendimentos)
+    kpi = construir_kpi(df, hoje, DATA_DIR / "atendimentos")
+    kpi["gerado_em"], kpi["moeda"] = dados["gerado_em"], dados["moeda"]
+    html_kpi = (ROOT / "src" / "template_kpi.html").read_text(encoding="utf-8").replace(
+        "/*__KPI__*/null", json.dumps(kpi, ensure_ascii=False))
+    (OUT_DIR / "kpi.html").write_text(injetar(html_kpi), encoding="utf-8")
+    print(f"  página de KPIs gerada em {OUT_DIR / 'kpi.html'}")
 
     # Página manual do Léo (só configuração; os gastos ficam no navegador)
     cfg_leo_path = ROOT / "config" / "leo.yaml"

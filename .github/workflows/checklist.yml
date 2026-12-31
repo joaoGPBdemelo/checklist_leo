@@ -52,7 +52,7 @@ jobs:
       - name: Proteger com senha (StatiCrypt)
         if: ${{ env.USAR_SENHA == 'true' }}
         run: |
-          npx --yes staticrypt@3 site/index.html site/leo.html \
+          npx --yes staticrypt@3 site/index.html site/leo.html site/kpi.html \
             -p "$SITE_PASSWORD" -d site --short --remember 30 \
             --salt 5538935830e4224ffe5acd3386f523e0 \
             --template-title "Rekovery · Checklist" \
@@ -65,7 +65,7 @@ jobs:
             --template-color-secondary "#000000"
 
       - name: Ícones na página de senha
-        run: python src/icones.py site/index.html site/leo.html
+        run: python src/icones.py site/index.html site/leo.html site/kpi.html
 
       - uses: actions/configure-pages@v5
 

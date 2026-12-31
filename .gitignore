@@ -4,3 +4,4 @@ __pycache__/
 .staticrypt.json
 ~$*.xlsx
 .DS_Store
+.salt

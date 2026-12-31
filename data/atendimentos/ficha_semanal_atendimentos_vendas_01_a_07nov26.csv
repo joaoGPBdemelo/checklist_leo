@@ -1,0 +1,96 @@
+data,hora,profissional,paciente,novo,prof_paciente,tipo
+2026-11-02,9,Léo,P-76f3627f,Não,Léo,Recuperação muscular
+2026-11-02,11,Léo,P-edfa7de7,Não,Léo,Sessão de fisioterapia
+2026-11-02,12,Léo,P-7967f7fd,Não,Léo,VIP
+2026-11-02,12,Léo,P-c6f0ef91,Não,Léo,Sessão de fisioterapia
+2026-11-02,13,Léo,P-05aede56,Não,Léo,Sessão de fisioterapia
+2026-11-02,14,Léo,P-fa582462,Sim,Léo,Avaliação
+2026-11-02,15,Léo,P-cb0ec008,Sim,Léo,Sessão de fisioterapia
+2026-11-02,15,Léo,P-2d75a9bd,Sim,Léo,Avaliação
+2026-11-02,15,Léo,P-702bfe4d,Não,Léo,VIP
+2026-11-02,17,Léo,P-65f2d12d,Não,Léo,Sessão de fisioterapia
+2026-11-02,18,Léo,P-1d537d84,Não,Léo,Sessão de fisioterapia
+2026-11-03,9,Léo,P-05daf9cb,Não,Léo,VIP
+2026-11-03,10,Léo,P-58e9daba,Não,Léo,Sessão de fisioterapia
+2026-11-03,11,Léo,P-fc6602fc,Não,Léo,Sessão de fisioterapia
+2026-11-03,12,Léo,P-d52b0fde,Não,Léo,VIP
+2026-11-03,13,Léo,P-05aede56,Não,Léo,Sessão de fisioterapia
+2026-11-03,13,Léo,P-c6f0ef91,Não,Léo,Sessão de fisioterapia
+2026-11-03,14,Léo,P-097320e7,Não,Léo,Sessão de fisioterapia
+2026-11-03,14,Léo,P-652c1b6e,Não,Léo,VIP
+2026-11-03,15,Léo,P-ac1fdf2f,Não,Léo,Sessão de fisioterapia
+2026-11-03,15,Léo,P-28318565,Não,Léo,Sessão de fisioterapia
+2026-11-03,16,Léo,P-fa582462,Sim,Léo,Sessão de fisioterapia
+2026-11-03,14,Léo,P-652c1b6e,Não,Léo,VIP
+2026-11-03,15,Léo,P-28318565,Não,Léo,VIP
+2026-11-03,15,Léo,P-ac1fdf2f,Não,Léo,VIP
+2026-11-03,16,Léo,P-fa582462,Sim,Léo,Sessão de fisioterapia
+2026-11-04,9,Léo,P-aa908c08,Não,Léo,Sessão de fisioterapia
+2026-11-04,9,Léo,P-cb0ec008,Não,Léo,Sessão de fisioterapia
+2026-11-04,10,Léo,P-204b7d2d,Não,Léo,Sessão de fisioterapia
+2026-11-04,10,Léo,P-db2ea8db,Não,Léo,Sessão de fisioterapia
+2026-11-04,13,Léo,P-4af8fedf,Não,Léo,Sessão de fisioterapia
+2026-11-05,9,Léo,P-05daf9cb,Não,Léo,Sessão de fisioterapia
+2026-11-05,9,Léo,P-cb0ec008,Não,Léo,Sessão de fisioterapia
+2026-11-05,12,Léo,P-05aede56,Não,Léo,Sessão de fisioterapia
+2026-11-05,13,Léo,P-ad6b55a1,Não,Léo,Sessão de fisioterapia
+2026-11-05,14,Léo,P-652c1b6e,Não,Léo,VIP
+2026-11-05,15,Léo,P-2db4f06e,Não,Léo,Sessão de fisioterapia
+2026-11-05,16,Léo,P-fa582462,Sim,Léo,Sessão de fisioterapia
+2026-11-05,17,Léo,P-df6360af,Não,Léo,Sessão de fisioterapia
+2026-11-05,17,Léo,P-65f2d12d,Não,Léo,Sessão de fisioterapia
+2026-11-05,9,Léo,P-34d524fe,Não,Léo,Sessão de fisioterapia
+2026-11-05,10,Léo,P-7967f7fd,Não,Léo,VIP
+2026-11-05,12,Léo,P-05aede56,Não,Léo,Sessão de fisioterapia
+2026-11-05,13,Léo,P-ad6b55a1,Não,Léo,Sessão de fisioterapia
+2026-11-05,14,Léo,P-652c1b6e,Não,Léo,VIP
+2026-11-05,15,Léo,P-2db4f06e,Não,Léo,Sessão de fisioterapia
+2026-11-05,16,Léo,P-fa582462,Sim,Léo,Sessão de fisioterapia
+2026-11-05,17,Léo,P-df6360af,Não,Léo,Sessão de fisioterapia
+2026-11-05,17,Léo,P-65f2d12d,Não,Léo,Sessão de fisioterapia
+2026-11-06,10,Léo,P-05aede56,Não,Léo,Sessão de fisioterapia
+2026-11-06,10,Léo,P-c6f0ef91,Não,Léo,VIP
+2026-11-06,11,Léo,P-edfa7de7,Não,Léo,Sessão de fisioterapia
+2026-11-06,11,Léo,P-c9b71d7f,Não,Léo,Sessão de fisioterapia
+2026-11-06,12,Léo,P-0c2d8139,Não,Léo,Sessão de fisioterapia
+2026-11-06,12,Léo,P-a50a691e,Não,Léo,Sessão de fisioterapia
+2026-11-06,13,Léo,P-4af8fedf,Não,Léo,Sessão de fisioterapia
+2026-11-06,13,Léo,P-d70f0699,Não,Léo,Sessão de fisioterapia
+2026-11-06,14,Léo,P-ac1fdf2f,Não,Léo,Sessão de fisioterapia
+2026-11-06,14,Léo,P-3d4baac6,Não,Léo,Sessão de fisioterapia
+2026-11-06,15,Léo,P-dffb5f51,Sim,Léo,Avaliação
+2026-11-06,15,Léo,P-8ee79b9b,Não,Léo,VIP
+2026-11-06,16,Léo,P-aa908c08,Não,Léo,Sessão de fisioterapia
+2026-11-06,16,Léo,P-fa582462,Não,Léo,Sessão de fisioterapia
+2026-11-06,16,Léo,P-d9fa86b9,Não,Léo,Sessão de fisioterapia
+2026-11-07,11,Léo,P-2b04095e,Não,Léo,Sessão de fisioterapia
+2026-11-02,9,Inês,P-aa908c08,Não,Léo,Sessão de fisioterapia
+2026-11-02,10,Inês,P-ad6b55a1,Não,Léo,Sessão de fisioterapia
+2026-11-02,15,Inês,P-888b89a8,Não,Léo,Sessão de fisioterapia
+2026-11-03,10,Inês,P-2b04095e,Não,Inês,Sessão de fisioterapia
+2026-11-03,12,Inês,P-8282e66d,Não,Léo,Sessão de fisioterapia
+2026-11-04,13,Inês,P-d70f0699,Não,Léo,Sessão de fisioterapia
+2026-11-04,15,Inês,P-a98cc8e3,Não,Léo,Sessão de fisioterapia
+2026-11-04,15,Inês,P-3d4baac6,Não,Léo,Sessão de fisioterapia
+2026-11-04,15,Inês,P-65f2d12d,Não,Léo,Sessão de fisioterapia
+2026-11-04,17,Inês,P-e2858a76,Não,Léo,Sessão de fisioterapia
+2026-11-04,18,Inês,P-1d537d84,Não,Léo,Sessão de fisioterapia
+2026-11-04,18,Inês,P-d9fa86b9,Não,Léo,Sessão de fisioterapia
+2026-11-05,9,Inês,P-34d524fe,Não,Léo,Sessão de fisioterapia
+2026-11-05,10,Inês,P-7967f7fd,Não,Léo,VIP
+2026-11-06,9,Inês,P-407107b5,Não,Léo,Sessão de fisioterapia
+2026-11-06,10,Inês,P-f71ebbae,Não,Léo,Sessão de fisioterapia
+2026-11-06,11,Inês,P-db2ea8db,Não,Léo,Sessão de fisioterapia
+2026-11-06,12,Inês,P-8282e66d,Não,Léo,Sessão de fisioterapia
+2026-11-06,12,Inês,P-d611dd07,Não,Léo,Sessão de fisioterapia
+2026-11-02,13,Francisco,P-d70f0699,Não,Léo,Sessão de fisioterapia
+2026-11-03,9,Francisco,P-34d524fe,Não,Léo,Sessão de fisioterapia
+2026-11-03,10,Francisco,P-ad6b55a1,Não,Léo,Sessão de fisioterapia
+2026-11-03,13,Francisco,P-4af8fedf,Não,Léo,Sessão de fisioterapia
+2026-11-03,15,Francisco,P-3d4baac6,Não,Léo,Sessão de fisioterapia
+2026-11-04,10,Francisco,P-edfa7de7,Não,Léo,Sessão de fisioterapia
+2026-11-04,15,Francisco,P-2d75a9bd,Sim,Léo,Sessão de fisioterapia
+2026-11-05,12,Francisco,P-e5f2b0ba,Não,Léo,Sessão de fisioterapia
+2026-11-05,13,Francisco,P-d52b0fde,Não,Léo,VIP
+2026-11-05,14,Francisco,P-097320e7,Não,Léo,VIP
+2026-11-05,15,Francisco,P-702bfe4d,Não,Léo,VIP

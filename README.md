@@ -80,6 +80,28 @@ open site/index.html
 - Status: **pago** (há lançamento no mês), **pago acima** (>10% acima do previsto),
   **por pagar** (ainda dentro do prazo), **atrasado** (passou o dia sem lançamento).
 
+## Aba KPI (indicadores da clínica)
+
+`kpi.html` (separador **KPI**) mostra, por mês: faturamento, atendimentos, pacientes pagantes,
+pacientes novos, taxa de retorno, ticket médio, receita por atendimento, sessões vendidas,
+resultado, e a divisão por profissional, tipo de atendimento, dia da semana, hora, serviço,
+categoria e método de pagamento.
+
+Usa duas fontes, ambas anónimas:
+
+- **Exports financeiros** (`data/*.xlsx`): `limpar_export.py` troca o nome de cada paciente por um
+  código anónimo (`P-3f9a1c2e`) e a descrição por um tipo de serviço sem nomes.
+- **Fichas semanais de atendimentos** (`data/atendimentos/*.csv`). Para acrescentar um mês:
+
+  ```bash
+  python3 src/limpar_fichas.py ~/"repasse rk"/ficha_semanal_*.xlsx
+  ```
+
+  e envia os `.csv` criados em `data/atendimentos/` (nunca as fichas originais).
+
+Os códigos dependem do ficheiro **`.salt`** desta pasta, que fica só no computador (não vai para o
+GitHub). Não o apagues: sem ele os códigos mudam e a contagem de pacientes novos deixa de bater.
+
 ## Página do Léo (checklist manual)
 
 `leo.html` (separador **Léo** no topo do site) serve para lançar à mão as saídas pessoais do Léo,
